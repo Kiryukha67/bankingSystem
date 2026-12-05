@@ -1,0 +1,113 @@
+<Window x:Class="BankingSystem.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BankingSystem.Wpf.Infrastructure"
+        Style="{StaticResource {x:Type Window}}" Title="Банківська система — ЛР 6–8" Width="1200" Height="850" MinWidth="1050" MinHeight="750"
+        WindowStartupLocation="CenterScreen" Language="uk-UA">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+        <local:AccountTypeConverter x:Key="AccountType" />
+    </Window.Resources>
+    <Grid Background="#F2F6F5">
+        <Grid.RowDefinitions><RowDefinition Height="86" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Border Background="#123D37" Padding="26,14">
+            <StackPanel>
+                <TextBlock Text="БАНКІВСЬКА СИСТЕМА" FontSize="25" FontWeight="SemiBold" Foreground="White" LineHeight="32" />
+                <TextBlock Text="Рахунки · операції · відсотки" Foreground="#C7E2D8" />
+            </StackPanel>
+        </Border>
+        <Grid Grid.Row="1" Margin="20">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="330" /><ColumnDefinition Width="18" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <Border Background="White" Padding="18" CornerRadius="8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Дані рахунку" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Тип рахунку" />
+                        <ComboBox ItemsSource="{Binding AccountTypes}" SelectedIndex="{Binding KindIndex}" IsEnabled="{Binding CanChooseType}" AutomationProperties.Name="Тип рахунку" />
+                        <TextBlock Text="Назва" />
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Назва рахунку" MaxLength="80" />
+                        <TextBlock Text="Баланс, грн" />
+                        <TextBox Text="{Binding BalanceText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Баланс" />
+                        <TextBlock Text="Річна ставка, %" />
+                        <TextBox Text="{Binding RateText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Річна ставка" />
+                        <StackPanel Visibility="{Binding IsDebit, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Добовий ліміт, грн" />
+                            <TextBox Text="{Binding LimitText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Добовий ліміт" />
+                            <TextBlock Text="Кешбек, %" />
+                            <TextBox Text="{Binding CashbackText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding IsCredit, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Кредитний ліміт, грн" />
+                            <TextBox Text="{Binding LimitText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Кредитний ліміт" />
+                            <TextBlock Text="Комісія за зняття, %" />
+                            <TextBox Text="{Binding FeeText, UpdateSourceTrigger=PropertyChanged}" />
+                            <CheckBox Content="Є прострочення за кредитом" IsChecked="{Binding Overdue}" Margin="0,0,0,14" />
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding IsDeposit, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Дата відкриття" />
+                            <DatePicker SelectedDate="{Binding OpeningDate}" />
+                            <TextBlock Text="Строк, місяців (1–120)" />
+                            <TextBox Text="{Binding TermText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Додати" Command="{Binding AddCommand}" />
+                            <Button Content="Зберегти зміни" Command="{Binding EditCommand}" />
+                            <Button Content="Очистити" Command="{Binding ClearCommand}" Background="#526B66" />
+                        </WrapPanel>
+                        <TextBlock Text="Для редагування виберіть рядок у списку. Для нового рахунку очистіть форму." Foreground="#667B75" FontSize="12" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="16" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Border Background="White" Padding="18" CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <TextBlock Text="Ваші рахунки" Style="{StaticResource SectionTitle}" />
+                        <DockPanel Grid.Row="1" LastChildFill="True">
+                            <Button Content="Знайти" Command="{Binding SearchCommand}" DockPanel.Dock="Right" Margin="8,0,0,10" />
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Назва або точний номер рахунку. Порожній запит показує всі записи." AutomationProperties.Name="Пошук" Margin="0,0,0,10" />
+                        </DockPanel>
+                        <DataGrid Grid.Row="2" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" AutomationProperties.Name="Список рахунків">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="45" />
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Тип" Binding="{Binding Converter={StaticResource AccountType}}" Width="100" />
+                                <DataGridTextColumn Header="Баланс, грн" Binding="{Binding Balance, StringFormat=F2}" Width="115" />
+                                <DataGridTextColumn Header="Ставка, %" Binding="{Binding AnnualInterestRate, StringFormat=F2}" Width="90" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <DockPanel Grid.Row="3" Margin="0,12,0,0">
+                            <Button Content="Видалити" Command="{Binding DeleteCommand}" Background="#8C4343" DockPanel.Dock="Right" Margin="8,0,0,0" />
+                            <TextBlock Text="{Binding ListSummary}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="2" Background="White" Padding="18" CornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Операції з вибраним рахунком" Style="{StaticResource SectionTitle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="Сума, грн" /><TextBox Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Сума операції" /></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="Дата операції" /><DatePicker SelectedDate="{Binding OperationDate}" /></StackPanel>
+                        </Grid>
+                        <WrapPanel>
+                            <Button Content="Поповнити" Command="{Binding AddFundsCommand}" />
+                            <Button Content="Зняти" Command="{Binding WithdrawCommand}" />
+                            <Button Content="Розрахувати відсотки" Command="{Binding InterestCommand}" Background="#526B66" />
+                        </WrapPanel>
+                        <TextBlock Text="Відсотки розраховуються без зарахування на баланс." Foreground="#667B75" FontSize="12" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+        <Border Grid.Row="2" Padding="22,13" MinHeight="58">
+            <Border.Style>
+                <Style TargetType="Border"><Setter Property="Background" Value="#DDEDE5" /><Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Background" Value="#F5DEDE" /></DataTrigger></Style.Triggers></Style>
+            </Border.Style>
+            <TextBlock Text="{Binding StatusMessage}" FontWeight="SemiBold" />
+        </Border>
+    </Grid>
+</Window>
+
+

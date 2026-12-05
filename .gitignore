@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+**/data/
+**/logs/
+**/TestResults/
+tmp/
+*.user
+*.suo
+~$*
